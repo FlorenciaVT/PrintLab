@@ -14,6 +14,7 @@ public class Cliente {
     }
 
     public String getCodigoCliente() {
+
         return codigoCliente;
     }
 
