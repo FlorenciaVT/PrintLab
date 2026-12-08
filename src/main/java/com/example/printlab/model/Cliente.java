@@ -1,4 +1,3 @@
-
 package com.example.printlab.model;
 
 public class Cliente {
