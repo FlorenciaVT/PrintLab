@@ -7,7 +7,7 @@ public abstract class PedidoImpresion implements Resumible {
     private String codigo;
     private Cliente cliente;
     private String nombreTrabajo;
-    private final LocalDate fechaRegistro = LocalDate.now();
+    private final LocalDate fechaRegistro;
     private String estado = "Pendiente";
 
 
@@ -16,14 +16,22 @@ public abstract class PedidoImpresion implements Resumible {
     }
 
     protected PedidoImpresion(Cliente cliente, String nombreTrabajo, String codigo) {
+        this(cliente, nombreTrabajo, codigo, LocalDate.now());
+
+    }
+
+    protected PedidoImpresion(Cliente cliente, String nombreTrabajo, String codigo,
+                            LocalDate fechaRegistro) {
         if (cliente == null) {
-            throw new IllegalArgumentException("Debes indicar el cliente del pedido.");
+            throw new IllegalArgumentException("Debes indicar el cliente del pedido. ");
+
         }
+
         this.cliente = cliente;
         setNombreTrabajo(nombreTrabajo);
         validarCodigo(codigo);
         this.codigo = codigo;
-
+        this.fechaRegistro = fechaRegistro;
 }
 
     public String getCodigo() {

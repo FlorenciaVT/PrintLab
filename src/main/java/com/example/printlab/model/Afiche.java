@@ -1,12 +1,15 @@
 package com.example.printlab.model;
 
+import java.time.LocalDate;
+
 public class Afiche extends PedidoImpresion{
 
     private int cantidadUnidades;
     private String tamanio;
 
-    public Afiche(Cliente cliente,String nombreTrabajo, String codigo, int cantidadUnidades, String tamanio) {
-        super(cliente, nombreTrabajo, codigo);
+    public Afiche(Cliente cliente, String nombreTrabajo, String codigo, int cantidadUnidades, String tamanio,
+                  LocalDate fechaRegistro) {
+        super(cliente, nombreTrabajo, codigo, fechaRegistro);
         setCantidadUnidades(cantidadUnidades);
         setTamanio(tamanio);
     }

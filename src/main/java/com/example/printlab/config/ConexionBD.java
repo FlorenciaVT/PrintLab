@@ -11,4 +11,23 @@ public class ConexionBD {
     public static Connection obtenerConexion(String usuario) throws SQLException {
         return DriverManager.getConnection(URL, usuario, "");
     }
+
+    public static void main(String[] args) throws SQLException {
+        try (Connection conexion = obtenerConexion("root")) {
+            System.out.println("Base conectada: " + conexion.getCatalog());
+
+            try (var consulta = conexion.createStatement();
+                var tablas = consulta.executeQuery("SHOW TABLES")) {
+                while (tablas.next()) {
+                    System.out.println(tablas.getString(1));
+                }
+            }
+
+        }
+
+    }
+
+
 }
+
+

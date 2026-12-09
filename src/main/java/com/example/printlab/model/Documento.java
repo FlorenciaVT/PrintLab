@@ -1,12 +1,15 @@
 package com.example.printlab.model;
 
+import java.time.LocalDate;
+
 public class Documento extends  PedidoImpresion {
 
     private int cantidadPaginas;
     private boolean aColor;
 
-    public Documento(Cliente cliente, String nombreTrabajo, String codigo, int cantidadPaginas, boolean aColor) {
-        super(cliente, nombreTrabajo, codigo);
+    public Documento(Cliente cliente, String nombreTrabajo, String codigo, int cantidadPaginas, boolean aColor,
+                     LocalDate fechaRegistro) {
+        super(cliente, nombreTrabajo, codigo, fechaRegistro);
         setCantidadPaginas(cantidadPaginas);
         this.aColor = aColor;
 
