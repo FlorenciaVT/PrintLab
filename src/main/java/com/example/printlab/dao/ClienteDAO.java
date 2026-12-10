@@ -1,4 +1,8 @@
 package com.example.printlab.dao;
 
-public interface clienteDAO {
+import com.example.printlab.model.Cliente;
+import java.sql.SQLException;
+
+public interface ClienteDAO {
+    Cliente buscarPorCodigo(String codigoClinte) throws SQLException;
 }
