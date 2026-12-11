@@ -14,7 +14,7 @@ public class ClienteDAOImpl implements ClienteDAO {
     @Override
     public Cliente buscarPorCodigo(String codigoCliente) throws SQLException {
         String sql = """
-                SELECT codigo:cliente, nombre_completo, telefono
+                SELECT codigo_cliente, nombre_completo, telefono
                 FROM cliente
                 WHERE codigo_cliente = ?
                 """;
@@ -38,6 +38,26 @@ public class ClienteDAOImpl implements ClienteDAO {
 
 
 
+        }
+
+    }
+
+    @Override
+    public void guardar(Cliente cliente) throws SQLException {
+
+        String sql = """
+                INSERT INTO cliente(codigo_cliente, nombre_completo, telefono)
+                VALUES (?,?,?)
+                """;
+
+        try (Connection conexion = ConexionBD.obtenerConexion("root");
+        PreparedStatement consulta = conexion.prepareStatement(sql))  {
+
+            consulta.setString(1, cliente.getCodigoCliente());
+            consulta.setString(2, cliente.getNombreCompleto());
+            consulta.setString(3, cliente.getTelefono());
+
+            consulta.executeUpdate();
         }
 
     }

@@ -13,12 +13,16 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 
 public class HelloController {
 
     private final PedidoDAO pedidoDAO = new PedidoDAOImpl();
     private final ClienteDAO clienteDAO = new ClienteDAOImpl();
+    private List<PedidoImpresion> listaPedidos = new ArrayList<>();
 
     @FXML
     private TextField txtCodigo;
@@ -30,7 +34,16 @@ public class HelloController {
     private TextField txtCodigoCliente;
 
     @FXML
+    private TextField txtNombreCliente;
+
+    @FXML
+    private TextField txtTelefono;
+
+    @FXML
     private TextField txtCantidad;
+
+    @FXML
+    private TextField txtBuscar;
 
     @FXML
     private ComboBox<String> cmbTipoImpresion;
@@ -51,12 +64,18 @@ public class HelloController {
     private TableColumn<PedidoImpresion, String> colEstado;
 
     @FXML
+    private TableColumn<PedidoImpresion,String>colTotal;
+
+    @FXML
     private Label welcomeText;
 
     @FXML
     private void initialize () {
 
         cmbTipoImpresion.getItems().setAll("Documento", "Afiche");
+        txtBuscar.textProperty().addListener((observable, anterior, nuevo)-> {
+            buscarPedidos();
+        });
 
         cmbTipoImpresion.setOnAction(evento -> {
             String tipo = cmbTipoImpresion.getValue();
@@ -83,6 +102,9 @@ public class HelloController {
         colEstado.setCellValueFactory(fila->
                 new ReadOnlyStringWrapper(fila.getValue().getEstado()));
 
+        colTotal.setCellValueFactory(fila ->
+                new ReadOnlyStringWrapper("$" + fila.getValue().calcularPrecio()));
+
 
         tablaPedidos.getSelectionModel().selectedItemProperty().addListener(
                 (observable, anterior, seleccionado) -> {
@@ -92,7 +114,8 @@ public class HelloController {
                 }
         );
         try {
-            tablaPedidos.getItems().setAll(pedidoDAO.obtenerTodos());
+            listaPedidos = pedidoDAO.obtenerTodos();
+            tablaPedidos.getItems().setAll(listaPedidos);
         } catch (SQLException e) {
             welcomeText.setText("No se pudieron cargar los pedidos: " + e.getMessage());
         }
@@ -166,8 +189,13 @@ public class HelloController {
                 return;
             }
 
+            validarCantidadPedidos(codigoCliente);
+            validarLimiteImpresion(tipo);
             pedidoDAO.guardar(pedido);
-            tablaPedidos.getItems().add(pedido);
+            listaPedidos.add(pedido);
+            buscarPedidos();
+            limpiarFormulario();
+
            welcomeText.setText(
                    "Pedido guardado: " + pedido.getCodigo()
                    + " | Total: $" + pedido.calcularPrecio()
@@ -232,11 +260,20 @@ public class HelloController {
             }
 
             actualizado.setEstado(seleccionado.getEstado());
+
+            if (!seleccionado.getCliente().getCodigoCliente().equalsIgnoreCase(codigoCliente)) {
+                validarCantidadPedidos(codigoCliente);
+            }
+
+            if (!seleccionado.getTipo().equals(tipo)
+                && !"Entregado".equals(seleccionado.getEstado())) {
+                validarLimiteImpresion(tipo);
+            }
             pedidoDAO.actualizar(actualizado);
 
-            int fila = tablaPedidos.getSelectionModel().getSelectedIndex();
-            tablaPedidos.getItems().set(fila, actualizado);
-            tablaPedidos.getSelectionModel().select(fila);
+            int fila = listaPedidos.indexOf(seleccionado);
+            listaPedidos.set(fila, actualizado);
+            buscarPedidos();
             welcomeText.setText("Pedido " + codigo + " actualizado.");
 
         } catch (NumberFormatException e) {
@@ -247,5 +284,181 @@ public class HelloController {
             welcomeText.setText("No se pudo actualizar el pedido: " + e.getMessage());
         }
     }
+
+    @FXML
+    private void onEliminarPedidoClick() {
+        PedidoImpresion seleccionado = tablaPedidos.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            welcomeText.setText("Seleccions un pedido para eliminar. ");
+            return;
+        }
+
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+        alerta.setTitle("Eliminar pedido");
+        alerta.setHeaderText("¿Desea eliminar el pedido?");
+        alerta.setContentText(seleccionado.getCodigo());
+
+        if (alerta.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            pedidoDAO.eliminar(seleccionado.getCodigo());
+            listaPedidos.remove(seleccionado);
+            buscarPedidos();
+        } catch (SQLException e) {
+            welcomeText.setText("Error al eliminar el pedido: " + e.getMessage());
+        }
+
+    }
+    @FXML
+    private void onAvanzarEstadoClick() {
+        PedidoImpresion pedido = tablaPedidos.getSelectionModel().getSelectedItem();
+
+        if (pedido == null) {
+            welcomeText.setText("Selecciona un pedido de la tabla.");
+            return;
+        }
+
+        String estadoAnterior = pedido.getEstado();
+        String estadoSiguiente;
+
+        if ("Pendiente".equals(estadoAnterior)) {
+            estadoSiguiente = "En impresión";
+
+        } else if ("En impresión".equals(estadoAnterior)) {
+            estadoSiguiente = "Listo";
+
+        } else if ("Listo".equals(estadoAnterior)) {
+            estadoSiguiente = "Entregado";
+
+        } else {
+            welcomeText.setText("El pedido ya está entregado.");
+            return;
+        }
+
+        try {
+            pedido.setEstado(estadoSiguiente);
+            pedidoDAO.actualizar(pedido);
+            tablaPedidos.refresh();
+            welcomeText.setText("estado actualizado correctamente.");
+
+        } catch (SQLException e) {
+            pedido.setEstado(estadoAnterior);
+            welcomeText.setText("Error al actualizar el estado: " + e.getMessage());
+        }
+
+    }
+    private void validarCantidadPedidos(String codigoCliente) throws  SQLException {
+        int cantidad = 0;
+
+        List<PedidoImpresion> pedidos = pedidoDAO.obtenerTodos();
+
+        for (PedidoImpresion pedido : pedidos) {
+            if (pedido.getCliente().getCodigoCliente().equalsIgnoreCase(codigoCliente)) {
+                cantidad++;
+            }
+        }
+
+        if (cantidad >= 5) {
+            throw new IllegalArgumentException("El cliente ya tiene 5 pedidos");
+        }
+
+    }
+
+    private void validarLimiteImpresion(String tipo) throws SQLException {
+        int documentos = 0;
+        int afiches = 0;
+
+        List<PedidoImpresion> pedidos = pedidoDAO.obtenerTodos();
+
+        for (PedidoImpresion pedido : pedidos) {
+            if(!"Entregado".equals(pedido.getTipo())) {
+
+                if ("Documento".equals(pedido.getTipo())) {
+
+                } else if ("Afiche".equals(pedido.getTipo())) {
+                    afiches++;
+
+                }
+            }
+        }
+        if ("Documento".equals(tipo) && documentos >= 30) {
+            throw new IllegalArgumentException("Se alcanzó el limite de 30 documentos sin entregar.");
+
+        }
+        if ("Afiche".equals(tipo) && afiches >= 15) {
+            throw new IllegalArgumentException("Se alcanzó el limite de 15 afiches sin entregar.");
+        }
+    }
+
+    private void buscarPedidos() {
+        String texto = txtBuscar.getText().trim().toLowerCase();
+
+        List<PedidoImpresion> resultados = new ArrayList<>();
+
+        for (PedidoImpresion pedido : listaPedidos) {
+
+            if (pedido.getCodigo().toLowerCase().contains(texto)
+                || pedido.getNombreTrabajo().toLowerCase().contains(texto)
+                || pedido.getCliente().getNombreCompleto().toLowerCase().contains(texto)) {
+
+                resultados.add(pedido);
+            }
+        }
+    }
+
+    @FXML
+    private void onGuardarClienteClick() {
+        String codigo = txtCodigoCliente.getText().trim();
+        String nombre = txtCodigoCliente.getText().trim();
+        String telefono = txtTelefono.getText().trim();
+
+        try {
+            Cliente existente = clienteDAO.buscarPorCodigo(codigo);
+
+            if (existente != null) {
+                welcomeText.setText("El cliente ya está registrado.");
+                return;
+            }
+
+            Cliente cliente = new Cliente(codigo, nombre, telefono);
+
+            clienteDAO.guardar(cliente);
+
+            welcomeText.setText("Cliente registrado correctamente.");
+
+            txtNombreCliente.clear();
+            txtTelefono.clear();
+
+        } catch (IllegalArgumentException e) {
+            welcomeText.setText(e.getMessage());
+
+        } catch (SQLException e) {
+            welcomeText.setText("Error al guardar el cliente: " + e.getMessage());
+
+        }
+    }
+
+    @FXML
+    private void limpiarFormulario() {
+        txtCodigo.clear();
+        txtNombreTrabajo.clear();
+        txtCodigoCliente.clear();
+        txtNombreCliente.clear();
+        txtTelefono.clear();
+        txtCodigo.clear();
+
+        cmbTipoImpresion.setValue(null);
+        cmbOpcionImpresion.setValue(null);
+        cmbOpcionImpresion.setDisable(true);
+
+        tablaPedidos.getSelectionModel().clearSelection();
+
+        welcomeText.setText("");
+
+    }
+
 }
 

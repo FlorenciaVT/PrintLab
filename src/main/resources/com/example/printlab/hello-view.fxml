@@ -3,8 +3,6 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.TableView?>
@@ -12,36 +10,105 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.layout.HBox?>
 
-<HBox alignment="TOP_LEFT" spacing="24" xmlns:fx="http://javafx.com/fxml"
+<HBox alignment="TOP_LEFT" spacing="24"
+      xmlns:fx="http://javafx.com/fxml"
+      style="-fx-font-size: 13px;"
       fx:controller="com.example.printlab.HelloController">
+
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
     </padding>
-    <VBox spacing="8" alignment="TOP_LEFT" prefWidth="300" minHeight="260">
-    <Label fx:id="welcomeText"/>
-    <Button text="Guardar pedido" onAction="#onGuardarPedidoClick"/>
-    <Label text="Código del pedido"/>
-    <TextField fx:id="txtCodigo" promptText="Ejemplo: IMP-0001"/>
 
-    <Label text="Nombre del trabajo"/>
-    <TextField fx:id="txtNombreTrabajo" promptText="Ejemplo: Afiche para el colegio"/>
-    <Label text="Código del cliente"/>
-    <TextField fx:id="txtCodigoCliente" promptText="Ejemplo: CLI001"/>
-    <Label text="Tipo de impresion"/>
-    <ComboBox fx:id="cmbTipoImpresion" promptText="Selecciona un tipo"/>
-    <Label text="Cantidad de páginas o afiches"/>
-    <TextField fx:id="txtCantidad" promptText="Ejemplo: 10"/>
-    <Label text="Opciones de impresión"/>
-    <ComboBox fx:id="cmbOTipoImpresion" promptText="Selecciona una opción" disable="true"/>
+    <VBox spacing="8" alignment="TOP_LEFT" prefWidth="320">
+        <Label text="PrintLab - Registro de pedidos"
+           style="fx-font-size: 18px; -font-weigth: bold;"/>
+
+        <Label fx:id="welcomeText" wrapText="true"/>
+
+        <Label text="Datos del cliente"
+               style="-fx-font-weigth: bold;"/>
+
+        <Label text="Código del cliente"/>
+        <TextField fx:id="txtCodigoCliente" promptText="Ejemplo: CLI001"/>
+
+        <Label text="Nombre completo del cliente"/>
+        <TextField fx:id="txtNombreCliente" promptText="Ejemplo: Juan Pérez"/>
+
+        <Label text="Teléfono"/>
+        <TextField fx:id="txtTelefono" promptText="Ejemplo: 912345678"/>
+
+        <Button text="Guardar cliente" onAction="#onGuardarClienteClick"/>
+
+        <Label text="Datos del pedido"
+               style="-fx-font-weigth: bold;"/>
+
+        <Label text="Código del pedido"/>
+        <TextField fx:id="txtCodigo" promptText="Ejemplo: IMP-0001"/>
+
+        <Label text="Nombre del trabajo"/>
+        <TextField fx:id="txtNombreTrabajo" promptText="Ejemplo: Afiche para el colegio"/>
+
+        <Label text="Tipo de impresion"/>
+        <ComboBox fx:id="cmbTipoImpresion"
+                  promptText="Selecciona un tipo"/>
+
+        <Label text="Cantidad de páginas o afiches"/>
+        <TextField fx:id="txtCantidad" promptText="Ejemplo: 10"/>
+
+        <Label text="Opciones de impresión"/>
+        <ComboBox fx:id="cmbOpcionImpresion"
+                  promptText="Selecciona una opción" disable="true"/>
+
+
+        <HBox spacing="10">
+            <Button text="Guardar pedido" onAction="#onGuardarPedidoClick"/>
+            <Button text="Actualizar pedido" onAction="#onActualizarPedidoClick"/>
+        </HBox>
+
+        <HBox spacing="10">
+            <Button text="Eliminar pedido" onAction="#onEliminarPedidoClick"/>
+            <Button text="Avanzar estado" onAction="#onAvanzarEstadoClick"/>
+        </HBox>
+
+        <Button text="Limpiar formulario" onAction="#limpiarFormulario"/>
+
     </VBox>
 
-    <TableView fx:id="tablaPedidos" prefWidth="600" HBox.hgrow="ALWAYS">
-        <columns>
-            <TableColumn fx:id="colCodigo" text="Código" prefWidth="110"/>
-            <TableColumn fx:id="colNombreTrabajo" text="Nombre del trabajo" prefWidth="200"/>
-            <TableColumn fx:id="colEstado" text="Estado" prefWidth="150"/>
-        </columns>
-    </TableView>
+
+    <VBox spacing="10" HBox.hgrow="ALWAYS">
+
+        <Label text="Listado de pedidos"
+               style="-fx-font-size: 18px; -fx-font-weigth: bold;"/>
+
+        <Label text="Buscar pedido"
+               style="-fx-font-weigth: bold;"/>
+
+        <TextField fx:id="txtBuscar"
+                   promptText="Buscar por código, trabajo o cliente"/>
+
+
+        <TableView fx:id="tablaPedidos" prefWidth="600" VBox.vgrow="ALWAYS">
+
+            <columns>
+
+                <TableColumn fx:id="colCodigo"
+                             text="Código" prefWidth="110"/>
+
+                <TableColumn fx:id="colNombreTrabajo"
+                             text="Nombre del trabajo" prefWidth="200"/>
+
+                <TableColumn fx:id="colEstado"
+                             text="Estado" prefWidth="150"/>
+
+                <TableColumn fx:id="colTotal"
+                             text="Total" prefWidth="120"/>
+
+            </columns>
+
+        </TableView>
+
+
+    </VBox>
 
 </HBox>
 
