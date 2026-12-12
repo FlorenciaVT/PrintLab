@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Button?>
+
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.example.printlab.PedidoFormularioController"
+      spacing="8" style="-fx-padding:24;">
+
+    <Label text="Código del cliente"/>
+    <TextField fx:id="txtCodigoCliente" promptText="Ejemplo: CLI001"/>
+
+    <Label text="Código del pedido"/>
+    <TextField fx:id="txtCodigo" promptText="Ejemplo: IMP-0001"/>
+
+    <Label text="Nombre del trabajo"/>
+    <TextField fx:id="txtNombreTrabajo" promptText="Ejemplo: Afiche para el colegio"/>
+
+    <Label text="Tipo de impresion"/>
+    <ComboBox fx:id="cmbTipoImpresion"
+              promptText="Selecciona un tipo" />
+
+    <Label text="Cantidad de páginas o afiches"/>
+    <TextField fx:id="txtCantidad" promptText="Ejemplo: 10"/>
+
+    <Label text="Opciones de impresión"/>
+    <ComboBox fx:id="cmbOpcionImpresion"
+              promptText="Selecciona una opción" disable="true"/>
+
+
+
+    <Button fx:id="btnGuardarPedido" text="Guardar pedido"/>
+    <Label fx:id="lblMensaje" wrapText="true"/>
+
+
+</VBox>

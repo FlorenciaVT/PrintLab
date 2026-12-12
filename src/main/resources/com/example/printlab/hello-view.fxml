@@ -39,29 +39,8 @@
 
         <Button text="Guardar cliente" onAction="#onGuardarClienteClick"/>
 
-        <Label text="Datos del pedido"
-               style="-fx-font-weigth: bold;"/>
-
-        <Label text="Código del pedido"/>
-        <TextField fx:id="txtCodigo" promptText="Ejemplo: IMP-0001"/>
-
-        <Label text="Nombre del trabajo"/>
-        <TextField fx:id="txtNombreTrabajo" promptText="Ejemplo: Afiche para el colegio"/>
-
-        <Label text="Tipo de impresion"/>
-        <ComboBox fx:id="cmbTipoImpresion"
-                  promptText="Selecciona un tipo"/>
-
-        <Label text="Cantidad de páginas o afiches"/>
-        <TextField fx:id="txtCantidad" promptText="Ejemplo: 10"/>
-
-        <Label text="Opciones de impresión"/>
-        <ComboBox fx:id="cmbOpcionImpresion"
-                  promptText="Selecciona una opción" disable="true"/>
-
 
         <HBox spacing="10">
-            <Button text="Guardar pedido" onAction="#onGuardarPedidoClick"/>
             <Button text="Actualizar pedido" onAction="#onActualizarPedidoClick"/>
         </HBox>
 
@@ -80,6 +59,7 @@
         <Label text="Listado de pedidos"
                style="-fx-font-size: 18px; -fx-font-weigth: bold;"/>
 
+        <Button text="Nuevo pedido" onAction="#onNuevoPedidoClick"/>
         <Label text="Buscar pedido"
                style="-fx-font-weigth: bold;"/>
 
@@ -92,16 +72,31 @@
             <columns>
 
                 <TableColumn fx:id="colCodigo"
-                             text="Código" prefWidth="110"/>
+                             text="Código del pedido" prefWidth="125"/>
+
+                <TableColumn fx:id="colCodigoCliente"
+                             text="Código del cliente" prefWidth="130"/>
+
+                <TableColumn fx:id="colCliente"
+                             text="Nombre del cliente" prefWidth="155"/>
 
                 <TableColumn fx:id="colNombreTrabajo"
-                             text="Nombre del trabajo" prefWidth="200"/>
+                             text="Nombre del trabajo" prefWidth="155"/>
+
+                <TableColumn fx:id="colTipo"
+                             text="Tipo" prefWidth="90"/>
+
+                <TableColumn fx:id="colOpcion"
+                             text="Opción de impresión" prefWidth="150"/>
+
+                <TableColumn fx:id="colCantidad"
+                             text="Cantidad" prefWidth="80"/>
 
                 <TableColumn fx:id="colEstado"
-                             text="Estado" prefWidth="150"/>
+                             text="Estado" prefWidth="100"/>
 
                 <TableColumn fx:id="colTotal"
-                             text="Total" prefWidth="120"/>
+                             text="Total" prefWidth="80"/>
 
             </columns>
 

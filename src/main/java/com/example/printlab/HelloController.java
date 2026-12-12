@@ -7,16 +7,23 @@ import com.example.printlab.dao.PedidoDAOImpl;
 import com.example.printlab.model.Afiche;
 import com.example.printlab.model.Cliente;
 import com.example.printlab.model.Documento;
+
+import java.io.IOException;
 import java.time.LocalDate;
 import com.example.printlab.model.PedidoImpresion;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-
+import javafx.scene.Scene;
 
 public class HelloController {
 
@@ -24,11 +31,9 @@ public class HelloController {
     private final ClienteDAO clienteDAO = new ClienteDAOImpl();
     private List<PedidoImpresion> listaPedidos = new ArrayList<>();
 
-    @FXML
-    private TextField txtCodigo;
 
-    @FXML
-    private TextField txtNombreTrabajo;
+
+
 
     @FXML
     private TextField txtCodigoCliente;
@@ -39,17 +44,10 @@ public class HelloController {
     @FXML
     private TextField txtTelefono;
 
-    @FXML
-    private TextField txtCantidad;
 
     @FXML
     private TextField txtBuscar;
 
-    @FXML
-    private ComboBox<String> cmbTipoImpresion;
-
-    @FXML
-    private ComboBox<String> cmbOpcionImpresion;
 
     @FXML
     private TableView<PedidoImpresion> tablaPedidos;
@@ -67,52 +65,85 @@ public class HelloController {
     private TableColumn<PedidoImpresion,String>colTotal;
 
     @FXML
+    private TableColumn<PedidoImpresion, String> colCodigoCliente;
+
+    @FXML
+    private TableColumn<PedidoImpresion, String> colCliente;
+
+    @FXML
+    private TableColumn<PedidoImpresion, String> colTipo;
+
+    @FXML
+    private TableColumn<PedidoImpresion, String> colOpcion;
+
+    @FXML
+    private TableColumn<PedidoImpresion, String> colCantidad;
+
+    @FXML
     private Label welcomeText;
 
     @FXML
     private void initialize () {
 
-        cmbTipoImpresion.getItems().setAll("Documento", "Afiche");
-        txtBuscar.textProperty().addListener((observable, anterior, nuevo)-> {
-            buscarPedidos();
-        });
-
-        cmbTipoImpresion.setOnAction(evento -> {
-            String tipo = cmbTipoImpresion.getValue();
-            cmbOpcionImpresion.setValue(null);
-            if ("Documento".equals(tipo)) {
-                cmbOpcionImpresion.getItems().setAll("Blanco y negro", "A color");
-
-            } else if ("Afiche".equals(tipo)) {
-                cmbOpcionImpresion.getItems().setAll("A3", "A2", "A1");
-
-            }else {
-                cmbOpcionImpresion.getItems().clear();
-            }
-
-            cmbOpcionImpresion.setDisable(cmbOpcionImpresion.getItems().isEmpty());
-        });
 
         colCodigo.setCellValueFactory(fila ->
-                new ReadOnlyStringWrapper(fila.getValue().getCodigo()));
+                new ReadOnlyStringWrapper(
+                        fila.getValue().getCodigo()));
 
         colNombreTrabajo.setCellValueFactory(fila->
-                new ReadOnlyStringWrapper(fila.getValue().getNombreTrabajo()));
+                new ReadOnlyStringWrapper(
+                        fila.getValue().getNombreTrabajo()));
 
         colEstado.setCellValueFactory(fila->
-                new ReadOnlyStringWrapper(fila.getValue().getEstado()));
+                new ReadOnlyStringWrapper(
+                        fila.getValue().getEstado()));
 
         colTotal.setCellValueFactory(fila ->
-                new ReadOnlyStringWrapper("$" + fila.getValue().calcularPrecio()));
+                new ReadOnlyStringWrapper(
+                        "$" + fila.getValue().calcularPrecio()));
 
+        colCodigoCliente.setCellValueFactory(fila ->
+                new ReadOnlyStringWrapper(
+                        fila.getValue().getCliente().getCodigoCliente()));
 
-        tablaPedidos.getSelectionModel().selectedItemProperty().addListener(
-                (observable, anterior, seleccionado) -> {
-                    if (seleccionado != null ) {
-                        cargarPedidoEnFormulario(seleccionado);
-                    }
+        colCliente.setCellValueFactory(fila ->
+                new ReadOnlyStringWrapper(
+                        fila.getValue().getCliente().getNombreCompleto()));
+
+        colTipo.setCellValueFactory(fila->
+                new ReadOnlyStringWrapper(
+                        fila.getValue().getTipo()));
+
+        colOpcion.setCellValueFactory(fila ->{
+            PedidoImpresion pedido = fila.getValue();
+
+            if (pedido instanceof Documento documento) {
+                if (documento.isaColor()) {
+                    return new ReadOnlyStringWrapper("A color");
                 }
-        );
+                return  new ReadOnlyStringWrapper("Blanco y negro");
+            }
+            if (pedido instanceof Afiche afiche) {
+                return new ReadOnlyStringWrapper(afiche.getTamanio());
+            }
+            return  new ReadOnlyStringWrapper("");
+        });
+
+        colCantidad.setCellValueFactory(fila -> {
+            PedidoImpresion pedido = fila.getValue();
+
+            if (pedido instanceof Documento documento) {
+                return new ReadOnlyStringWrapper(
+                        String.valueOf(documento.getCantidadPaginas()));
+            }
+            if (pedido instanceof  Afiche afiche) {
+                return  new ReadOnlyStringWrapper(
+                        String.valueOf(afiche.getCantidadUnidades()));
+            }
+            return new ReadOnlyStringWrapper("");
+        });
+
+
         try {
             listaPedidos = pedidoDAO.obtenerTodos();
             tablaPedidos.getItems().setAll(listaPedidos);
@@ -121,97 +152,8 @@ public class HelloController {
         }
 
     }
-    private void cargarPedidoEnFormulario(PedidoImpresion pedido) {
-        txtCodigo.setText(pedido.getCodigo());
-        txtNombreTrabajo.setText(pedido.getNombreTrabajo());
-        txtCodigoCliente.setText(pedido.getCliente().getCodigoCliente());
-
-        cmbTipoImpresion.setValue(pedido.getTipo());
-
-        if (pedido instanceof Documento documento) {
-            txtCantidad.setText(String.valueOf(documento.getCantidadPaginas()));
-
-            if (documento.isaColor()) {
-                cmbOpcionImpresion.setValue("A color");
-
-            }else {
-                cmbOpcionImpresion.setValue("Blanco y negro");
-
-            }
-
-        } else if (pedido instanceof Afiche afiche) {
-            txtCantidad.setText(String.valueOf(afiche.getCantidadUnidades()));
-            cmbOpcionImpresion.setValue(afiche.getTamanio());
-
-        }
-    }
-
-    @FXML
-    private void onGuardarPedidoClick() {
-        String codigoCliente = txtCodigoCliente.getText().trim();
-
-        if (codigoCliente.isEmpty()) {
-            welcomeText.setText("Escribe el código del cliente. ");
-            return;
-        }
-        try {
-            Cliente cliente = clienteDAO.buscarPorCodigo(codigoCliente);
-
-            if (cliente == null) {
-                welcomeText.setText("Cliente no encontrado: " + codigoCliente);
-                return;
-            }
-            welcomeText.setText("Cliente encontrado: " + cliente.getNombreCompleto());
-            String codigo = txtCodigo.getText().trim();
-            String nombre = txtNombreTrabajo.getText().trim();
-            String tipo = cmbTipoImpresion.getValue();
-            String opcion = cmbOpcionImpresion.getValue();
-            if (tipo == null || opcion == null ) {
-                welcomeText.setText("Selecciona el tipo de impresion y una opcion. ");
-                return;
-            }
-             int cantidad = Integer.parseInt(txtCantidad.getText().trim());
-
-            LocalDate fechaRegistro = LocalDate.now();
 
 
-            PedidoImpresion pedido;
-
-            if ("Documento".equals(tipo)) {
-                boolean aColor = "A color".equals(opcion);
-                pedido = new Documento(cliente, nombre, codigo, cantidad,aColor,fechaRegistro);
-
-            } else if ("Afiches".equals(tipo)) {
-                pedido = new Afiche(cliente, nombre, codigo, cantidad, opcion, fechaRegistro);
-
-            }else {
-                welcomeText.setText("Selecciona un tipo de impresion valido. ");
-                return;
-            }
-
-            validarCantidadPedidos(codigoCliente);
-            validarLimiteImpresion(tipo);
-            pedidoDAO.guardar(pedido);
-            listaPedidos.add(pedido);
-            buscarPedidos();
-            limpiarFormulario();
-
-           welcomeText.setText(
-                   "Pedido guardado: " + pedido.getCodigo()
-                   + " | Total: $" + pedido.calcularPrecio()
-           );
-
-        } catch (NumberFormatException e ) {
-            welcomeText.setText("Esccribe la cantidad como un número entero");
-
-        }catch (IllegalArgumentException e)  {
-            welcomeText.setText(e.getMessage());
-
-        }catch (SQLException e) {
-            welcomeText.setText("No se pudo guardar el pedido: " + e.getMessage());
-        }
-
-    }
     @FXML
     private void onActualizarPedidoClick() {
         PedidoImpresion seleccionado = tablaPedidos.getSelectionModel().getSelectedItem();
@@ -221,68 +163,7 @@ public class HelloController {
             return;
         }
 
-        if (!seleccionado.getCodigo().equals(txtCodigo.getText().trim())) {
-            welcomeText.setText("El código del pedido debe seguir siendo " + seleccionado.getCodigo());
-            return;
-        }
-
-        String nombre = txtNombreTrabajo.getText().trim();
-        String codigoCliente = txtCodigoCliente.getText().trim();
-        String tipo = cmbTipoImpresion.getValue();
-        String opcion = cmbOpcionImpresion.getValue();
-
-        if (tipo == null || opcion == null) {
-            welcomeText.setText("Selecciona el tipo y la opción de impresión.");
-            return;
-        }
-
-        try {
-            int cantidad = Integer.parseInt(txtCantidad.getText().trim());
-            Cliente cliente = clienteDAO.buscarPorCodigo(codigoCliente);
-
-            if (cliente == null) {
-                welcomeText.setText("No se encontró el cliente con código " + codigoCliente);
-                return;
-            }
-
-            String codigo = seleccionado.getCodigo();
-            LocalDate fecha = seleccionado.getFechaRegistro();
-            PedidoImpresion actualizado;
-
-            if ("Documento".equals(tipo)) {
-                boolean aColor = "A color".equals(opcion);
-                actualizado = new Documento(cliente, nombre, codigo, cantidad, aColor, fecha);
-            } else if ("Afiche".equals(tipo)) {
-                actualizado = new Afiche(cliente, nombre, codigo, cantidad, opcion, fecha);
-            } else {
-                welcomeText.setText("Selecciona un tipo de impresión válido.");
-                return;
-            }
-
-            actualizado.setEstado(seleccionado.getEstado());
-
-            if (!seleccionado.getCliente().getCodigoCliente().equalsIgnoreCase(codigoCliente)) {
-                validarCantidadPedidos(codigoCliente);
-            }
-
-            if (!seleccionado.getTipo().equals(tipo)
-                && !"Entregado".equals(seleccionado.getEstado())) {
-                validarLimiteImpresion(tipo);
-            }
-            pedidoDAO.actualizar(actualizado);
-
-            int fila = listaPedidos.indexOf(seleccionado);
-            listaPedidos.set(fila, actualizado);
-            buscarPedidos();
-            welcomeText.setText("Pedido " + codigo + " actualizado.");
-
-        } catch (NumberFormatException e) {
-            welcomeText.setText("Escribe un número entero en la cantidad.");
-        } catch (IllegalArgumentException e) {
-            welcomeText.setText(e.getMessage());
-        } catch (SQLException e) {
-            welcomeText.setText("No se pudo actualizar el pedido: " + e.getMessage());
-        }
+        abrirFormulario(seleccionado);
     }
 
     @FXML
@@ -375,8 +256,8 @@ public class HelloController {
 
         for (PedidoImpresion pedido : pedidos) {
             if(!"Entregado".equals(pedido.getTipo())) {
-
                 if ("Documento".equals(pedido.getTipo())) {
+                    documentos++;
 
                 } else if ("Afiche".equals(pedido.getTipo())) {
                     afiches++;
@@ -393,6 +274,45 @@ public class HelloController {
         }
     }
 
+    @FXML
+    private  void onNuevoPedidoClick() {
+        abrirFormulario(null);
+    }
+
+    private void abrirFormulario(PedidoImpresion seleccionado) {
+        FXMLLoader cargador = new FXMLLoader(
+                HelloController.class.getResource("/com/example/printlab/pedido-formulario.fxml")
+        );
+
+        try {
+            Scene escena = new Scene(cargador.load());
+            Stage ventana = new Stage();
+
+            if (seleccionado != null) {
+                PedidoFormularioController controlador = cargador.getController();
+                controlador.cargarPedido(seleccionado);
+            }
+
+            ventana.setTitle("Nuevo pedido");
+            ventana.initOwner(tablaPedidos.getScene().getWindow());
+            ventana.initModality(Modality.WINDOW_MODAL);
+            ventana.setScene(escena);
+            ventana.showAndWait();
+        }catch (IOException e) {
+            e.printStackTrace();
+            welcomeText.setText("No se pudo abrir el formulario: " + e.getMessage());
+            return;
+        }
+
+        try {
+            listaPedidos = pedidoDAO.obtenerTodos();
+            buscarPedidos();
+        }catch (SQLException e) {
+            welcomeText.setText("No se puddo actualizar la tabla: " + e.getMessage());
+        }
+
+    }
+
     private void buscarPedidos() {
         String texto = txtBuscar.getText().trim().toLowerCase();
 
@@ -407,12 +327,14 @@ public class HelloController {
                 resultados.add(pedido);
             }
         }
+
+        tablaPedidos.getItems().setAll(resultados);
     }
 
     @FXML
     private void onGuardarClienteClick() {
         String codigo = txtCodigoCliente.getText().trim();
-        String nombre = txtCodigoCliente.getText().trim();
+        String nombre = txtNombreCliente.getText().trim();
         String telefono = txtTelefono.getText().trim();
 
         try {
@@ -443,20 +365,12 @@ public class HelloController {
 
     @FXML
     private void limpiarFormulario() {
-        txtCodigo.clear();
-        txtNombreTrabajo.clear();
         txtCodigoCliente.clear();
         txtNombreCliente.clear();
         txtTelefono.clear();
-        txtCodigo.clear();
-
-        cmbTipoImpresion.setValue(null);
-        cmbOpcionImpresion.setValue(null);
-        cmbOpcionImpresion.setDisable(true);
-
         tablaPedidos.getSelectionModel().clearSelection();
-
         welcomeText.setText("");
+
 
     }
 
